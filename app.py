@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import base64
 from datetime import datetime
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
@@ -28,21 +30,35 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .stApp { background: #f7f8fa; }
-    [data-testid="stHeader"] { background: rgba(247,248,250,.85); }
+    .stApp { background: #f3f6ff; }
+    [data-testid="stHeader"] { background: rgba(243,246,255,.88); }
+    [data-testid="stSidebar"] { background: #eaf0ff; border-right: 1px solid #d7e0fb; }
     .hero {
-        padding: 1.4rem 1.6rem; border-radius: 18px; margin-bottom: 1rem;
-        color: white; background: linear-gradient(120deg, #15324a 0%, #176b78 100%);
-        box-shadow: 0 10px 30px rgba(21,50,74,.14);
+        padding: 1.05rem 1.5rem; border-radius: 18px; margin-bottom: 1rem;
+        color: white; background: linear-gradient(115deg, #0b24ab 0%, #071766 100%);
+        box-shadow: 0 12px 32px rgba(11,36,171,.20);
+        overflow: hidden;
     }
-    .hero h1 { font-size: 2.05rem; margin: 0 0 .3rem 0; }
-    .hero p { margin: 0; color: #d9eef0; max-width: 850px; }
+    .hero-content { display: flex; align-items: center; gap: 1.35rem; }
+    .hero-logo { width: 122px; height: 122px; object-fit: cover; flex: 0 0 auto; }
+    .hero h1 { font-size: 2.05rem; margin: 0 0 .3rem 0; color: white; }
+    .hero p { margin: 0; color: #e9edff; max-width: 850px; }
     .note { color: #56636f; font-size: .88rem; }
     div[data-testid="stMetric"] {
-        background: white; padding: 1rem 1.1rem; border: 1px solid #e4e9ed;
-        border-radius: 14px; box-shadow: 0 4px 16px rgba(21,50,74,.05);
+        background: white; padding: 1rem 1.1rem; border: 1px solid #dce4fb;
+        border-top: 3px solid #0b24ab; border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(11,36,171,.06);
     }
     div[data-testid="stPlotlyChart"] { background: white; border-radius: 14px; }
+    .stTabs [data-baseweb="tab-list"] { gap: .25rem; }
+    .stTabs [aria-selected="true"] { color: #0b24ab !important; }
+    @media (max-width: 700px) {
+        .hero { padding: .9rem 1rem; }
+        .hero-content { gap: .85rem; }
+        .hero-logo { width: 84px; height: 84px; }
+        .hero h1 { font-size: 1.45rem; }
+        .hero p { font-size: .86rem; }
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -81,11 +97,19 @@ def fmt_currency(value: float | None) -> str:
     return f"${value:,.0f}"
 
 
+logo_path = Path(__file__).parent / "assets" / "header-logo.png"
+logo_data = base64.b64encode(logo_path.read_bytes()).decode("ascii")
+
 st.markdown(
-    """
+    f"""
     <div class="hero">
-      <h1>B.C. International Enrolment Explorer</h1>
-      <p>Explore the scale, share, and trajectory of non-resident student enrolment across British Columbia public school districts.</p>
+      <div class="hero-content">
+        <img class="hero-logo" src="data:image/png;base64,{logo_data}" alt="Victoria International Education logo">
+        <div>
+          <h1>B.C. International Enrolment Explorer</h1>
+          <p>Explore the scale, share, and trajectory of non-resident student enrolment across British Columbia public school districts.</p>
+        </div>
+      </div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -206,7 +230,7 @@ with overview_tab:
             orientation="h",
             text_auto=".2f",
             labels={"share": "Share (%)", "district_label": ""},
-            color_discrete_sequence=["#176b78"],
+            color_discrete_sequence=["#0b24ab"],
         )
         bar.update_traces(texttemplate="%{x:.2f}%", hovertemplate="%{y}<br>%{x:.2f}%<extra></extra>")
         bar.update_layout(showlegend=False, margin=dict(l=5, r=15, t=20, b=10), height=430)
@@ -263,7 +287,7 @@ with participation_tab:
             color="selected",
             hover_name="district_label",
             labels={"non_resident_enrolment": "Headcount", "non_resident_fte": "FTE", "selected": ""},
-            color_discrete_map={"Selected": "#e76f51", "Other districts": "#86a9b2"},
+            color_discrete_map={"Selected": "#0b24ab", "Other districts": "#9aa9d6"},
         )
         max_axis = max(province_latest["non_resident_enrolment"].max(), province_latest["non_resident_fte"].max())
         scatter.add_trace(go.Scatter(x=[0, max_axis], y=[0, max_axis], mode="lines", line=dict(color="#7b8791", dash="dot"), name="FTE = headcount", hoverinfo="skip"))
@@ -330,7 +354,7 @@ with participation_tab:
                     labels=["Estimated full-time", "Estimated part-time"],
                     values=[status_mix["full_time"], status_mix["part_time"]],
                     hole=.64,
-                    marker_colors=["#176b78", "#e9c46a"],
+                    marker_colors=["#0b24ab", "#e9c46a"],
                     textinfo="percent",
                 )])
                 mix_fig.update_layout(showlegend=True, margin=dict(l=0, r=0, t=10, b=10), height=270)
@@ -405,3 +429,4 @@ with method_tab:
     )
     st.markdown(f"[Official B.C. data catalogue record]({DATA_CATALOGUE_URL}) · [Field definitions]({metadata['definitions_url']})")
     st.caption(f"Dashboard source: {metadata['source_name']} · loaded {metadata['loaded_at']}")
+
